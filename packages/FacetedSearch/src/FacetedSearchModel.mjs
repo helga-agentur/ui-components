@@ -306,9 +306,6 @@ export default class FacetedSearchModel {
     #keepKnownIds(ids) {
         const known = ids.filter((id) => this.#knownIds.has(id));
         const unknownCount = ids.length - known.length;
-        if (unknownCount > 0) {
-            console.warn(`FacetedSearchModel: search endpoint returned ${unknownCount} ID(s) not matching any item; they were ignored. Is the search index in sync with the page?`);
-        }
         return known;
     }
 
