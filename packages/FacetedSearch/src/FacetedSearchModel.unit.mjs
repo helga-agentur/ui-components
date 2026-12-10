@@ -418,6 +418,40 @@ test.serial('orderByRelevance preserves the endpoint order in remote mode', asyn
     t.deepEqual(model.getVisibleIds(), ['3', '1']);
 });
 
+test.serial('ignores endpoint IDs that do not match any item', async (t) => {
+    const restore = mockFetch(async () => ({ ok: true, json: async () => ({ ids: ['2', 'unknown', '3'] }) }));
+    const model = createEndpointTestModel({ orderByRelevance: true });
+    await model.setSearchTerm('x');
+    restore();
+
+    t.false(model.searchError);
+    t.deepEqual(model.getVisibleIds(), ['2', '3']);
+});
+
+test.serial('returns no results when the endpoint only returns unknown IDs', async (t) => {
+    const restore = mockFetch(async () => ({ ok: true, json: async () => ({ ids: ['unknown'] }) }));
+    const model = createEndpointTestModel();
+    model.setFilter('category', 'hats', true);
+    await model.setSearchTerm('x');
+    restore();
+
+    t.deepEqual(model.getVisibleIds(), []);
+    t.deepEqual(
+        model.getExpectedResults('category', [{ id: 'cat-hats', value: 'hats' }]),
+        { 'cat-hats': 0 },
+    );
+});
+
+test.serial('returns no results when the endpoint returns an empty ids array', async (t) => {
+    const restore = mockFetch(async () => ({ ok: true, json: async () => ({ ids: [] }) }));
+    const model = createEndpointTestModel();
+    await model.setSearchTerm('x');
+    restore();
+
+    t.false(model.searchError);
+    t.deepEqual(model.getVisibleIds(), []);
+});
+
 // Filters without search configs
 
 test('works with only filter configs', (t) => {

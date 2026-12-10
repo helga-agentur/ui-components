@@ -26,6 +26,9 @@ export default class FacetedSearchModel {
     /** @type {string[]} original item IDs in DOM order */
     #originalOrder;
 
+    /** @type {Set<string>} IDs of all items, to discard unknown IDs returned by the endpoint */
+    #knownIds;
+
     /** @type {boolean} */
     #orderByRelevance;
 
@@ -89,6 +92,7 @@ export default class FacetedSearchModel {
         this.#fuzzy = fuzzy;
         this.#orderByRelevance = orderByRelevance;
         this.#originalOrder = items.map((item) => item.id);
+        this.#knownIds = new Set(this.#originalOrder);
         this.#filterFieldNames = filterConfigs.map((config) => config.name);
         this.#searchConfigs = searchConfigs;
         this.#searchGetEndpoint = searchGetEndpoint;
@@ -263,7 +267,7 @@ export default class FacetedSearchModel {
             const ids = await this.#callEndpoint(term, controller.signal);
             if (this.#pendingSearchController !== controller) return;
             this.#pendingSearchController = null;
-            this.#searchedIds = ids;
+            this.#searchedIds = this.#keepKnownIds(ids);
             this.#searchError = false;
         } catch (error) {
             if (this.#pendingSearchController !== controller) return;
@@ -291,6 +295,18 @@ export default class FacetedSearchModel {
         }
         const { ids } = await response.json();
         return ids;
+    }
+
+    /**
+     * Drops endpoint IDs not matching any item. itemsjs returns undefined for
+     * unknown IDs, which would break rendering
+     * @param {string[]} ids
+     * @returns {string[]}
+     */
+    #keepKnownIds(ids) {
+        const known = ids.filter((id) => this.#knownIds.has(id));
+        const unknownCount = ids.length - known.length;
+        return known;
     }
 
     /**

@@ -80,7 +80,8 @@ internal model, delegates updates, and restores state from the URL hash.
   MiniSearch's.
 - `data-search-get-endpoint` (string, optional): URL of a remote search endpoint, used instead of
   the local MiniSearch index. Sends `GET <data-search-get-endpoint>?<param>=<term>` on each search
-  term change and expects `{ "ids": ["1", "2", ...] }` in response, ordered by relevance. Stale,
+  term change and expects `{ "ids": ["1", "2", ...] }` in response, ordered by relevance. IDs that
+  match no item on the page are ignored (with a console warning). Stale,
   superseded requests are dropped; `data-search-loading-selector` (if configured) is shown while
   a request is in flight. On error, results are cleared, the error is logged, and
   `data-search-error-selector` (if configured) is shown.
