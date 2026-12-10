@@ -267,7 +267,7 @@ export default class FacetedSearchModel {
             const ids = await this.#callEndpoint(term, controller.signal);
             if (this.#pendingSearchController !== controller) return;
             this.#pendingSearchController = null;
-            this.#searchedIds = this.#keepKnownIds(ids);
+            this.#searchedIds = this.#filterUnknownIds(ids);
             this.#searchError = false;
         } catch (error) {
             if (this.#pendingSearchController !== controller) return;
@@ -303,10 +303,8 @@ export default class FacetedSearchModel {
      * @param {string[]} ids
      * @returns {string[]}
      */
-    #keepKnownIds(ids) {
-        const known = ids.filter((id) => this.#knownIds.has(id));
-        const unknownCount = ids.length - known.length;
-        return known;
+    #filterUnknownIds(ids) {
+        return ids.filter((id) => this.#knownIds.has(id));
     }
 
     /**
